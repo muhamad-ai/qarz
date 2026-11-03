@@ -466,6 +466,7 @@ select.input {
 .pill-danger { background: var(--danger-bg); color: var(--danger); }
 .pill-success { background: var(--success-bg); color: #15803d; }
 .pill-warn { background: var(--warn-bg); color: var(--warn); }
+.pill-muted { background: #f1f5f9; color: #64748b; }
 
 .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
 .empty .big { font-size: 46px; margin-bottom: 10px; opacity: .5; }

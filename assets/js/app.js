@@ -216,6 +216,7 @@ function statusPill(status) {
     "نەدراوە": "pill-danger",
     "بەشێک دراوە": "pill-warn",
     "تەواو دراوە": "pill-success",
+    "بێ قەرز": "pill-muted",
   };
   return `<span class="pill ${map[status] || ""}">${status}</span>`;
 }
@@ -432,7 +433,7 @@ const Debts = {
   },
 
   custStatus(c) {
-    if (c.total_debt <= 0) return null;              // بێ قەرز
+    if (c.total_debt <= 0) return "بێ قەرز";         // no debt yet
     if (c.remaining <= 0) return "تەواو دراوە";
     if (c.total_paid > 0) return "بەشێک دراوە";
     return "نەدراوە";
@@ -441,14 +442,14 @@ const Debts = {
   render() {
     const st = Debts.state;
     const filter = $("debtStatus").value;
-    let list = (Debts.data || []).map((c) => ({ ...c, _status: Debts.custStatus(c) }))
-      .filter((c) => c._status !== null);              // تەنها ئەوانەی قەرزیان هەیە
+    // show ALL customers (including ones with no debt yet)
+    let list = (Debts.data || []).map((c) => ({ ...c, _status: Debts.custStatus(c) }));
     if (filter) list = list.filter((c) => c._status === filter);
-    list.sort((a, b) => b.remaining - a.remaining);
+    list.sort((a, b) => (b.remaining - a.remaining) || String(a.name).localeCompare(String(b.name)));
     const slice = list.slice((st.page - 1) * st.pageSize, st.page * st.pageSize);
     const body = $("debtBody");
     if (list.length === 0) {
-      body.innerHTML = `<div class="empty"><div class="big">🧾</div>هیچ قەرزێک نییە</div>`;
+      body.innerHTML = `<div class="empty"><div class="big">🧾</div>هیچ کڕیارێک نییە</div>`;
     } else {
       body.innerHTML = slice.map((c) => `
         <div class="rec-card cd-clickable" onclick="CustomerDebts.open('${c.id}')">
@@ -466,9 +467,9 @@ const Debts = {
           </div>
           <div class="rc-actions">
             <button class="rc-btn debt" onclick="event.stopPropagation(); Debts.openForm({customerId:'${c.id}'})">➕ قەرزی نوێ</button>
-            <button class="rc-btn pay" onclick="event.stopPropagation(); CustomerDebts.open('${c.id}')">💵 پارەدانەوە</button>
+            ${c.total_debt > 0 ? `<button class="rc-btn pay" onclick="event.stopPropagation(); CustomerDebts.open('${c.id}')">💵 پارەدانەوە</button>` : ""}
           </div>
-          <div class="rc-open">کلیک بکە بۆ بینینی کشف حساب ◀</div>
+          ${c.total_debt > 0 ? `<div class="rc-open">کلیک بکە بۆ بینینی کشف حساب ◀</div>` : ""}
         </div>`).join("");
     }
     renderPager("debtPager", list.length, st, Debts.render);
